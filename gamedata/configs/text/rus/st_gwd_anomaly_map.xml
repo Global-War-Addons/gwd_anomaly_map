@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Строки аддона gwd_anomaly_map (русский). Те же id должны быть в text\eng\.
+  Плейсхолдеры %s / %d подставляет скрипт по порядку.
+-->
+<string_table>
+    <string id="st_gwd_anomaly_map_cmd_help">
+        <text>Аномалии на карте ПДА: без аргумента - переключить, 1 - показать, 0 - скрыть</text>
+    </string>
+    <string id="st_gwd_anomaly_map_spot">
+        <text>Аномалия</text>
+    </string>
+    <!-- %s - секция аномалии -->
+    <string id="st_gwd_anomaly_map_hint">
+        <text>Аномалия: %s</text>
+    </string>
+    <!-- %d - сколько меток поставлено -->
+    <string id="st_gwd_anomaly_map_on">
+        <text>Аномалии на карте показаны: %d</text>
+    </string>
+    <string id="st_gwd_anomaly_map_off">
+        <text>Аномалии на карте скрыты</text>
+    </string>
+</string_table>

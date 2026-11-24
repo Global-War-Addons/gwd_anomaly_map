@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  XMLOverride patch of ui\map_spots.xml of the gwd_anomaly_map addon: the marks of the anomalies on the PDA map, one type
+  per kind (the icons of the detector). The same patch is for map_spots_16.xml (mod_map_spots_16_gwd_anomaly_map.xml).
+  No attribute store: the marks are not written to the save (gwd_anomaly_map_main.script puts them again).
+-->
+<map_spots>
+    <gwd_anomaly_map_electro hint="st_gwd_anomaly_map_spot" override="add">
+        <level_map spot="gwd_anomaly_map_electro_icon"/>
+        <mini_map spot="gwd_anomaly_map_electro_mini"/>
+    </gwd_anomaly_map_electro>
+    <gwd_anomaly_map_electro_icon width="12" height="12" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_electro_big</texture>
+    </gwd_anomaly_map_electro_icon>
+    <gwd_anomaly_map_electro_mini width="8" height="8" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_electro_big</texture>
+    </gwd_anomaly_map_electro_mini>
+    <gwd_anomaly_map_fire hint="st_gwd_anomaly_map_spot" override="add">
+        <level_map spot="gwd_anomaly_map_fire_icon"/>
+        <mini_map spot="gwd_anomaly_map_fire_mini"/>
+    </gwd_anomaly_map_fire>
+    <gwd_anomaly_map_fire_icon width="12" height="12" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_fire_big</texture>
+    </gwd_anomaly_map_fire_icon>
+    <gwd_anomaly_map_fire_mini width="8" height="8" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_fire_big</texture>
+    </gwd_anomaly_map_fire_mini>
+    <gwd_anomaly_map_acid hint="st_gwd_anomaly_map_spot" override="add">
+        <level_map spot="gwd_anomaly_map_acid_icon"/>
+        <mini_map spot="gwd_anomaly_map_acid_mini"/>
+    </gwd_anomaly_map_acid>
+    <gwd_anomaly_map_acid_icon width="12" height="12" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_acid_big</texture>
+    </gwd_anomaly_map_acid_icon>
+    <gwd_anomaly_map_acid_mini width="8" height="8" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_acid_big</texture>
+    </gwd_anomaly_map_acid_mini>
+    <gwd_anomaly_map_gravity hint="st_gwd_anomaly_map_spot" override="add">
+        <level_map spot="gwd_anomaly_map_gravity_icon"/>
+        <mini_map spot="gwd_anomaly_map_gravity_mini"/>
+    </gwd_anomaly_map_gravity>
+    <gwd_anomaly_map_gravity_icon width="12" height="12" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_gravity_big</texture>
+    </gwd_anomaly_map_gravity_icon>
+    <gwd_anomaly_map_gravity_mini width="8" height="8" alignment="c" stretch="1" override="add">
+        <texture>ui_inGame2_Detector_icon_gravity_big</texture>
+    </gwd_anomaly_map_gravity_mini>
+</map_spots>

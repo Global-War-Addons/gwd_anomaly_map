@@ -1,0 +1,204 @@
+-- gwd_anomaly_map_main - entry point of the gwd_anomaly_map addon (test addon): the console command gwd_anomaly_map
+-- shows or hides the icons of all the anomalies of all the levels on the PDA map.
+--
+--   gwd_anomaly_map      - toggle
+--   gwd_anomaly_map 1    - show (on / true also work)
+--   gwd_anomaly_map 0    - hide (off / false also work)
+--
+-- An anomaly is a server object whose section has the class ZS_* or Z_* (the same rule as gw_spawner), except the
+-- campfires (Z_CFIRE), the bases of the teams (Z_TEAMBS) and the radiation / psy fields (Z_RADIO, ZS_RADIO: big
+-- invisible zones, not anomalies for the player). The marks are put on the server objects, so the anomalies of the
+-- other levels (offline) are shown too: the engine takes the level and the position from the server object.
+--
+-- The marks use own spot types (configs\ui\mod_map_spots[_16]_gwd_anomaly_map.xml) WITHOUT the attribute store and are
+-- put by level.map_add_object_spot (not _ser): they are not written to the save, so a save loads fine without the
+-- addon. The flag "shown" lives in addons.state; after a load or a level change the marks are put again.
+--
+-- Logs: utils.debug, lines start with [addon:gwd_anomaly_map].
+
+local ADDON_ID = "gwd_anomaly_map"
+local CMD = "gwd_anomaly_map"
+
+-- Spot types by the kind of the anomaly (the icons of the detector); the kind is guessed by the name of the section
+local SPOT = {
+  electro = "gwd_anomaly_map_electro",
+  fire = "gwd_anomaly_map_fire",
+  acid = "gwd_anomaly_map_acid",
+  gravity = "gwd_anomaly_map_gravity"
+}
+
+-- Parts of the names of the sections -> kind. Checked in this order, the first match wins; no match - gravity
+local KIND_BY_NAME = {
+  {"electr", "electro"}, {"galant", "electro"}, {"zone_emi", "electro"}, {"tesla", "electro"},
+  {"acid", "acid"}, {"fuzz", "acid"}, {"buzz", "acid"}, {"chem", "acid"}, {"kisel", "acid"}, {"dust", "acid"},
+  {"thermal", "fire"}, {"zhar", "fire"}, {"fire", "fire"}, {"torrid", "fire"}, {"burn", "fire"}
+}
+
+-- Classes of the zones that are not anomalies for the player
+local SKIP_CLASS = {Z_CFIRE = true, Z_TEAMBS = true, Z_RADIO = true, ZS_RADIO = true}
+
+local st -- addons.state object
+local marks = {} -- [server id] = spot type: the marks put by the addon in this Lua state
+local class_cache = {} -- [section] = spot type or false (not an anomaly)
+local subscribed = false
+
+local function log(fmt, ...)
+  utils.debug("[addon:" .. ADDON_ID .. "] " .. fmt, ...)
+end
+
+local function notify(text)
+  if type(addons.notify) == "function" then
+    addons.notify("default", {text = text})
+  end
+end
+
+local function data()
+  return st and st:data() or nil
+end
+
+-- Spot type for the section or false when the section is not an anomaly
+local function spot_of_section(section)
+  local cached = class_cache[section]
+  if cached ~= nil then
+    return cached
+  end
+  local result = false
+  local ini = system_ini()
+  local cls = nil
+  if ini:section_exist(section) and ini:line_exist(section, "class") then
+    cls = string.match(ini:r_string(section, "class") or "", "^%s*(%S+)")
+  end
+  if cls and not SKIP_CLASS[cls] and (string.find(cls, "^ZS_") or string.find(cls, "^Z_")) then
+    local kind = "gravity"
+    for i = 1, #KIND_BY_NAME do
+      if string.find(section, KIND_BY_NAME[i][1], 1, true) then
+        kind = KIND_BY_NAME[i][2]
+        break
+      end
+    end
+    result = SPOT[kind]
+  end
+  class_cache[section] = result
+  return result
+end
+
+-- Puts the marks on all the anomalies of the game (all levels). Returns the number of the marks put now
+local function show_all()
+  local sim = alife()
+  if not sim then
+    return 0
+  end
+  local hint_fmt = game.translate_string("st_gwd_anomaly_map_hint")
+  local added = 0
+  for id = 1, MAX_COUNT_ID_SIZE - 1 do
+    local se = sim:object(id)
+    if se then
+      local section = se:section_name()
+      local spot = spot_of_section(section)
+      if spot and level.map_has_object_spot(id, spot) == 0 then
+        level.map_add_object_spot(id, spot, strformat(hint_fmt, section))
+        marks[id] = spot
+        added = added + 1
+      end
+    end
+  end
+  log("%d anomaly mark(s) put", added)
+  return added
+end
+
+-- Takes all the marks of the addon back
+local function hide_all()
+  local removed = 0
+  for id, spot in pairs(marks) do
+    if level.map_has_object_spot(id, spot) ~= 0 then
+      level.map_remove_object_spot(id, spot)
+      removed = removed + 1
+    end
+  end
+  marks = {}
+  log("%d anomaly mark(s) removed", removed)
+  return removed
+end
+
+local function set_shown(on)
+  local d = data()
+  if d then
+    d.shown = on
+  end
+  if on then
+    local count = show_all()
+    notify(strformat(game.translate_string("st_gwd_anomaly_map_on"), count))
+  else
+    hide_all()
+    notify("st_gwd_anomaly_map_off")
+  end
+end
+
+local function cmd_toggle(args)
+  if not (db.actor and level.present()) then
+    log("%s: no game", CMD)
+    return
+  end
+  local a = string.lower(args or "")
+  a = string.match(a, "^%s*(%S*)") or ""
+  local d = data()
+  local on
+  if a == "1" or a == "on" or a == "true" then
+    on = true
+  elseif a == "0" or a == "off" or a == "false" then
+    on = false
+  elseif a == "" then
+    on = not (d and d.shown)
+  else
+    log("%s: unknown argument '%s', use %s [1|0]", CMD, a, CMD)
+    return
+  end
+  set_shown(on)
+end
+
+-- The marks are not saved: after a load or a level change put them again if they were on
+local function actor_on_first_update()
+  marks = {}
+  local d = data()
+  if d and d.shown then
+    show_all()
+  end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- Registration
+------------------------------------------------------------------------------------------------------------------------
+
+function on_load(ctx)
+  log("on_load: version %s", ctx.version)
+  st = addons.state(ctx.id, {
+    version = 1,
+    default = function()
+      return {shown = false}
+    end
+  })
+  local ok, why = addons.register_command(CMD, cmd_toggle, "st_gwd_anomaly_map_cmd_help")
+  if not ok then
+    log("no console command %s (%s)", CMD, tostring(why))
+  end
+end
+
+function on_game_start()
+  marks = {}
+  RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+  subscribed = true
+end
+
+-- End of the Lua state or addon_reload: take back the subscription, the marks and the command
+function on_unload(ctx)
+  if subscribed then
+    UnregisterScriptCallback("actor_on_first_update", actor_on_first_update)
+    subscribed = false
+  end
+  if level.present() then
+    hide_all()
+  end
+  marks = {}
+  class_cache = {}
+  addons.unregister_command(CMD)
+end

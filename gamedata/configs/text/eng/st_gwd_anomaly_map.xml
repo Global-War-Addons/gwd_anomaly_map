@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Strings of the gwd_anomaly_map addon (English). The same ids must be in text\rus\.
+  The placeholders %s / %d are filled by the script in order.
+-->
+<string_table>
+    <string id="st_gwd_anomaly_map_cmd_help">
+        <text>Anomalies on the PDA map: no argument - toggle, 1 - show, 0 - hide</text>
+    </string>
+    <string id="st_gwd_anomaly_map_spot">
+        <text>Anomaly</text>
+    </string>
+    <!-- %s - section of the anomaly -->
+    <string id="st_gwd_anomaly_map_hint">
+        <text>Anomaly: %s</text>
+    </string>
+    <!-- %d - number of the marks put -->
+    <string id="st_gwd_anomaly_map_on">
+        <text>Anomalies shown on the map: %d</text>
+    </string>
+    <string id="st_gwd_anomaly_map_off">
+        <text>Anomalies hidden from the map</text>
+    </string>
+</string_table>

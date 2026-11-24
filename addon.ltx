@@ -1,0 +1,22 @@
+; Манифест аддона. Тот же файл кладётся в корень пакета (zip) каждой версии.
+; Формат и поля: wiki/doc/plugins/manifest.md. Комментарий - от ";" или "//" до конца строки.
+;
+; gwd_anomaly_map - тестовый аддон: консольная команда gwd_anomaly_map показывает или скрывает иконки всех аномалий
+; всех локаций на карте ПДА. Файлы базы аддон не заменяет, метки в сейв не пишутся.
+
+[addon]
+id       = gwd_anomaly_map  ; = имя репо: a-z 0-9 _, до 64 символов; префикс gwd_ - аддоны команды
+version  = 0.1.0            ; MAJOR.MINOR.PATCH; релиз этой версии - тег v0.1.0
+type     = script           ; content | graphics | audio | script | ui | localization | library | location
+api_min  = 0.1.0            ; версия API аддонов, под которую написан КОД аддона
+; depends      =            ; зависимостей нет
+; load_after   =
+
+; Опасные возможности Lua-кода. Аддону они не нужны.
+[capabilities]
+; fs_write
+; ffi
+; os_exec
+
+[lua]                        ; Lua-часть, которую движок запускает сам
+entry = gwd_anomaly_map_main ; gamedata\scripts\gwd_anomaly_map_main.script: on_load(ctx), on_game_start(), on_unload(ctx)
